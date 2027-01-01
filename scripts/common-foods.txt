@@ -1,0 +1,162 @@
+Banana|bananas, raw|medium=118,small=101,large=136
+Apple|apples, raw, with skin|medium=182,small=149,large=223
+Orange|oranges, raw, navels|medium=140
+Strawberries|strawberries, raw|cup=152,berry=12
+Blueberries|blueberries, raw|cup=148,handful=70
+Grapes|grapes, red or green, raw|cup=151,handful=80
+Watermelon|watermelon, raw|cup=152,wedge=286
+Mango|mangos, raw|cup=165,fruit=336
+Pineapple|pineapple, raw|cup=165,slice=84
+Avocado|avocados, raw|fruit=150,half=75
+Peach|peaches, yellow, raw|medium=150
+Pear|pears, raw|medium=178
+Raspberries|raspberries, raw|cup=123
+Kiwi|kiwifruit, green, raw|fruit=69
+Lemon|lemons, raw, without peel|fruit=58
+Dates, medjool|dates, medjool|date=24
+Raisins|raisins, seedless|small box=43,tbsp=9
+Egg|egg, whole, raw, fresh|large=50,medium=44,jumbo=63
+Fried egg|egg, whole, cooked, fried|large=46
+Boiled egg|egg, whole, cooked, hard-boiled|large=50
+Scrambled eggs|egg, whole, cooked, scrambled|large egg=61,cup=220
+Egg whites|egg, white, raw, fresh|large=33,cup=243
+Chicken breast, cooked|chicken, breast, meat only, cooked, roasted|breast=172,piece=120,cup=140
+Chicken thigh, cooked|chicken, thigh, meat only, cooked, roasted|thigh=52,piece=52
+Chicken wings|chicken, wing, meat and skin, cooked, roasted|wing=34,piece=34
+Ground beef 80/20, cooked|beef, ground, 80% lean, cooked|patty=77
+Ground beef 90/10, cooked|beef, ground, 90% lean, cooked|patty=82
+Steak, sirloin|beef, top sirloin, steak, cooked, broiled|steak=200,piece=85
+Steak, ribeye|beef, rib eye steak, boneless, lip-on, cooked|steak=250
+Pork chop|pork, fresh, loin, (chops), boneless|chop=145,piece=145
+Bacon|pork, cured, bacon, cooked, baked|slice=8,strip=8
+Ham|ham, sliced, regular|slice=28
+Turkey breast, sliced|turkey breast, sliced, prepackaged|slice=28
+Ground turkey, cooked|turkey, ground, cooked|patty=82,cup=140
+Salmon, cooked|fish, salmon, atlantic, farmed, cooked|fillet=178,piece=100
+Tuna, canned in water|fish, tuna, light, canned in water, drained solids|can=165
+Shrimp, cooked|crustaceans, shrimp, cooked|shrimp=7,cup=145
+Cod, cooked|fish, cod, atlantic, cooked|fillet=180
+Tilapia, cooked|fish, tilapia, cooked|fillet=87
+Sausage|sausage, italian, pork, cooked|link=83
+Hot dog, beef frank|frankfurter, beef, heated|frank=52
+Tofu, firm|tofu, firm, calcium sulfate|block=400,slice=84,cup=250
+White rice, cooked|rice, white, long-grain, cooked|cup=158,bowl=240
+Brown rice, cooked|rice, brown, long-grain, cooked|cup=195,bowl=290
+Pasta, cooked|pasta, cooked, without added salt|cup=140,bowl=250,plate=280
+Whole wheat pasta, cooked|pasta, whole-wheat, cooked|cup=140,bowl=250
+Oatmeal, cooked|oats, regular and quick, cooked with water, without salt|cup=234,bowl=300
+Oats, dry|cereals, oats, regular and quick, not fortified, dry|cup=81,half cup=40
+Quinoa, cooked|quinoa, cooked|cup=185
+White bread|bread, white|slice=27
+Whole wheat bread|bread, whole-wheat|slice=32
+Bagel|bagels, plain|bagel=99
+English muffin|english muffins, plain|muffin=57
+Flour tortilla|tortillas, flour|tortilla=49,large=72
+Corn tortilla|tortillas, corn|tortilla=26
+Naan|bread, naan, plain|piece=90
+Croissant|croissants, butter|croissant=57
+Pancakes|pancakes, plain|pancake=38
+Waffle|waffles, plain|waffle=75
+Potato, baked|potatoes, baked, flesh and skin, without salt|medium=173,large=299
+Mashed potatoes|potatoes, mashed, home-prepared, whole milk|cup=210
+Sweet potato, baked|sweet potato, cooked, baked in skin, flesh, without salt|medium=114,large=180
+French fries|fast foods, potato, french fried|small=71,medium=117,large=154
+Hash browns|potatoes, hash brown, home-prepared|cup=156
+Broccoli, cooked|broccoli, cooked, boiled, drained, without salt|cup=156
+Carrots|carrots, raw|medium=61,cup=128
+Spinach|spinach, raw|cup=30,handful=30
+Lettuce, romaine|lettuce, cos or romaine, raw|cup=47
+Tomato|tomatoes, red, ripe, raw|medium=123,slice=20
+Cucumber|cucumber, with peel, raw|cup=104
+Bell pepper|peppers, sweet, red, raw|medium=119
+Onion|onions, raw|medium=110
+Mushrooms|mushrooms, white, raw|cup=70
+Green beans, cooked|beans, snap, green, cooked, boiled|cup=125
+Corn|corn, sweet, yellow, cooked, boiled|ear=103,cup=149
+Asparagus, cooked|asparagus, cooked, boiled, drained|spear=15,cup=180
+Cauliflower|cauliflower, raw|cup=107
+Zucchini|squash, summer, zucchini, raw|medium=196
+Peas|peas, green, frozen, cooked|cup=160
+Black beans|beans, black, mature seeds, cooked, boiled|cup=172
+Kidney beans|beans, kidney, all types, mature seeds, cooked|cup=177
+Chickpeas|chickpeas, mature seeds, cooked, boiled|cup=164
+Lentils, cooked|lentils, mature seeds, cooked, boiled, without salt|cup=198
+Hummus|hummus, commercial|tbsp=15
+Edamame|edamame, frozen, prepared|cup=155
+Almonds|nuts, almonds|almond=1.2,handful=28
+Peanuts|peanuts, dry-roasted, with salt|handful=28
+Walnuts|nuts, walnuts, english|handful=28
+Cashews|nuts, cashew nuts, dry roasted|handful=28
+Peanut butter|peanut butter, smooth|tbsp=16
+Almond butter|nuts, almond butter|tbsp=16
+Chia seeds|seeds, chia|tbsp=12
+Whole milk|milk, whole, 3.25|cup=244,glass=244
+2% milk|milk, reduced fat, 2%|cup=244,glass=244
+Skim milk|milk, nonfat, fluid, with added vitamin a and vitamin d|cup=245,glass=245
+Almond milk, unsweetened|beverages, almond milk, unsweetened|cup=262,glass=262
+Soy milk|soymilk, original and vanilla, unfortified|cup=243
+Greek yogurt, nonfat|yogurt, greek, plain, nonfat|container=170,cup=245
+Greek yogurt, whole|yogurt, greek, plain, whole milk|container=170,cup=245
+Yogurt, plain|yogurt, plain, whole milk|container=170,cup=245
+Cottage cheese|cheese, cottage, lowfat, 2%|cup=226
+Cheddar cheese|cheese, cheddar|slice=28,cup=113
+Mozzarella|cheese, mozzarella, whole milk|slice=28
+Parmesan|cheese, parmesan, grated|tbsp=5
+Cream cheese|cheese, cream|tbsp=14.5
+American cheese|cheese spread, pasteurized process, american|slice=21
+Feta|cheese, feta|cup=150
+Butter|butter, salted|tbsp=14.2,pat=5
+Olive oil|oil, olive, salad or cooking|tbsp=13.5,tsp=4.5
+Mayonnaise|salad dressing, mayonnaise|tbsp=13.8
+Ketchup|catsup|tbsp=17
+Mustard|mustard, prepared, yellow|tsp=5
+Ranch dressing|salad dressing, ranch dressing|tbsp=15
+Salsa|sauce, salsa, ready-to-serve|tbsp=16
+Soy sauce|soy sauce made from soy and wheat|tbsp=16
+Honey|honey|tbsp=21
+Sugar|sugars, granulated|tsp=4.2,tbsp=12.6
+Maple syrup|syrups, maple|tbsp=20
+Jam|jams and preserves|tbsp=20
+Coffee, black|beverages, coffee, brewed, prepared with tap water|cup=237,mug=355
+Green tea|beverages, tea, green, brewed|cup=245
+Orange juice|orange juice, raw|cup=248,glass=248
+Apple juice|apple juice, canned or bottled, unsweetened|cup=248,glass=248
+Cola|beverages, carbonated, cola|can=370
+Beer|alcoholic beverage, beer, all|can=356,bottle=356
+Red wine|alcoholic beverage, wine, table, red|glass=147
+White wine|alcoholic beverage, wine, table, white|glass=147
+Whey protein powder|beverages, protein powder whey|scoop=32
+Pizza, cheese|pizza, cheese topping, regular crust|slice=107
+Pizza, pepperoni|pizza, pepperoni topping, regular crust|slice=111
+Cheeseburger|fast foods, cheeseburger; single, regular patty|burger=119
+Hamburger|fast foods, hamburger; single, regular patty|burger=100
+Chicken nuggets|chicken nuggets|nugget=16,piece=16
+Burrito, bean and cheese|burrito, beans and cheese|burrito=185
+Burrito, beef and bean|burrito, beef and bean|burrito=241
+Taco, beef|taco, beef, cheese and lettuce|taco=102
+Quesadilla, chicken|quesadilla, with chicken|quesadilla=180
+Fried rice|restaurant, chinese, fried rice|cup=137,bowl=250,plate=300
+Chicken noodle soup|soup, chicken noodle, canned, prepared|cup=241,bowl=350
+Tomato soup|soup, tomato, canned, prepared with equal volume water, commercial|cup=244,bowl=350
+Ramen noodles, dry|ramen noodle, any flavor, dry|packet=81
+Mac and cheese|macaroni and cheese|cup=200,bowl=250
+Spaghetti with meat sauce|spaghetti, with meat sauce|cup=248,plate=380
+Lasagna|lasagna with meat|piece=215
+Chili with beans|chili con carne with beans|cup=256,bowl=350
+Coleslaw|coleslaw|cup=120
+Potato chips|snacks, potato chips, plain, salted|bag=28,handful=28
+Tortilla chips|snacks, tortilla chips, plain|handful=28
+Popcorn, air-popped|snacks, popcorn, air-popped|cup=8,bowl=32
+Pretzels|snacks, pretzels, hard, plain, salted|handful=28
+Granola|granola, homemade|cup=122,half cup=61
+Granola bar|granola bars, hard, plain|bar=28
+Corn flakes|corn flakes, cereals|cup=28,bowl=42
+Cheerios|general mills, cheerios|cup=28,bowl=42
+Dark chocolate|chocolate, dark, 70-85% cacao|square=10,bar=100
+Milk chocolate|candies, milk chocolate|bar=44,square=7
+Ice cream, vanilla|ice creams, vanilla|scoop=66,cup=132
+Chocolate chip cookie|cookies, chocolate chip, higher fat|cookie=12
+Brownie|cookies, brownies|brownie=56
+Doughnut, glazed|doughnuts, yeast-leavened, glazed|doughnut=64
+Cheesecake|cheesecake|slice=125
+Apple pie|pie, apple|slice=125

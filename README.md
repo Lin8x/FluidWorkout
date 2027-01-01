@@ -46,4 +46,3 @@ The built files are in the repository, so none of this is needed to run the app.
 Food data from [TempoLife](https://tempolife.app), CC-BY-4.0, built on USDA SR Legacy, plus USDA FoodData Central (public domain). `public/brands.bin` is a derivative database of [Open Food Facts](https://world.openfoodfacts.org) and USDA Branded Foods, available under the [Open Database License](https://opendatacommons.org/licenses/odbl/1-0/). Restaurant items from the [Snackly Coach Score Index](https://caloaiapp.com/coach-score-index), CC-BY-4.0, trimmed. SigLIP 2 by Google (Apache-2.0), ONNX Runtime (MIT). Tesseract (Apache-2.0). Exercises from free-exercise-db (public domain). Muscle map from body-highlighter (MIT). Figtree (OFL).
 
 General fitness information, not medical advice. Apache-2.0, except the data files listed above.
-# FluidWorkout

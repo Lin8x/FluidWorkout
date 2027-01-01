@@ -1,0 +1,10 @@
+node_modules
+dist
+dist-preview
+tests/local
+*.keystore
+dist-web
+public/ai/food-vision.onnx
+dist-test
+public/ai/ocr
+public/ex

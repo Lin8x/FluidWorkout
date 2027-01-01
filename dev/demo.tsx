@@ -1,0 +1,2 @@
+import { render } from 'preact'; import { DemoFig, MOVES } from '../src/ui/Demo';
+render(<div style="display:flex;flex-wrap:wrap;width:1500px;font:12px sans-serif;--gear:#8b8d9b;--line:#ddd">{Object.entries(MOVES).flatMap(([n, m]) => [0, 0.5, 1].map((k) => <div><svg width="160" viewBox="8 -14 150 130"><path d="M14 112H152" stroke="#ddd" stroke-width="3" /><DemoFig m={m} k={k} b={{ species: 'wolf', color: '#7c8cff', wear: 'none', name: 'Blu' }} /></svg><br />{n} {k}</div>))}</div>, document.getElementById('a')!);

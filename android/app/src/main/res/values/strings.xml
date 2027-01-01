@@ -1,0 +1,7 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="app_name">FluidWorkout</string>
+    <string name="title_activity_main">FluidWorkout</string>
+    <string name="package_name">io.github.lin8x.fluidworkout</string>
+    <string name="custom_url_scheme">io.github.lin8x.fluidworkout</string>
+</resources>

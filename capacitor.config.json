@@ -1,0 +1,1 @@
+{"appId":"io.github.lin8x.fluidworkout","appName":"FluidWorkout","webDir":"dist","backgroundColor":"#f3f3f7","android":{"useLegacyBridge":true},"ios":{"contentInset":"never"},"plugins":{"LocalNotifications":{"smallIcon":"ic_stat_fluid"}}}

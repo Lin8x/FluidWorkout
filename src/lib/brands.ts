@@ -1,0 +1,16 @@
+import type { Food } from './types';
+/** Packaged products as one gzip text, a line each: name|kcal|p|c|f|fiber|sugar|sat fat|sodium|serving|how often scanned (0-9)|barcodes, values per 100 g. Searched as text so it stays light in memory. */
+let text = '', loading: Promise<void> | undefined;
+export const brandsReady = () => text.length > 0;
+export const useText = (t: string) => { text = '\n' + t + '\n'; };
+export const loadBrands = () => (loading ??= (async () => { const r = await fetch('brands.bin'); if (!r.ok) throw new Error('missing'); const b = new Uint8Array(await r.arrayBuffer()); if (b[0] !== 0x1f) { useText(new TextDecoder().decode(b)); return; } useText(await new Response(new Blob([b]).stream().pipeThrough(new DecompressionStream('gzip'))).text()); })().catch(() => { loading = undefined; }));
+const opt = (s: string) => (s === '' ? null : +s);
+function toFood(line: string): Food { const c = line.split('|'), codes = c[11].split(' ').filter(Boolean); return { id: 'b' + (codes[0] ?? c[0]), name: c[0].replace(/(^|[\s(/&-])([a-z])/g, (_, a, b) => a + b.toUpperCase()), per: { kcal: +c[1], p: +c[2], c: +c[3], f: +c[4], fib: opt(c[5]), sug: opt(c[6]), sat: opt(c[7]), na: opt(c[8]) }, servings: c[9] ? [{ label: 'serving', g: +c[9] }] : [], src: 'usda', note: 'pack', ...(codes[0] ? { barcode: codes[0] } : {}) }; }
+/** Every word must start a word in the name. Often scanned products and short names that open with the words come first. */
+export function searchBrands(q: string, limit = 30): Food[] {
+  const w = q.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').split(/[^a-z0-9%.]+/).filter((x) => x && !['of', 'the', 'a', 'with'].includes(x)).map((x) => (x.length > 3 ? x.replace(/([^s])s$/, '$1') : x)); if (!text || !w.length || w.join('').length < 3) return [];
+  const key = [...w].sort((a, b) => b.length - a.length)[0], hits: [number, string][] = [], starts = (n: string, x: string) => { for (let k = n.indexOf(x); k >= 0; k = n.indexOf(x, k + 1)) { const p = n.charCodeAt(k - 1); if (!k || !((p > 96 && p < 123) || (p > 47 && p < 58))) return k; } return -1; };
+  for (let at = text.indexOf(key); at >= 0;) { const a = text.lastIndexOf('\n', at) + 1, b = text.indexOf('\n', at), bar = text.indexOf('|', a); if (at < bar) { const n = text.slice(a, bar); let s = 0, ok = true; for (const x of w) { const k = starts(n, x); if (k < 0) { ok = false; break; } s += k; } if (ok) { const l = text.slice(a, b), z = l.lastIndexOf('|'), pop = l.charCodeAt(z - 1) - 48; hits.push([s * 0.5 + n.length - (pop > 0 && pop < 10 ? pop * 9 : 0), l]); }; } at = text.indexOf(key, b); }
+  const seen = new Set<string>(), out: Food[] = []; for (const [, l] of hits.sort((a, b) => a[0] - b[0])) { const k = l.slice(0, l.indexOf('|')); if (seen.has(k)) continue; seen.add(k); out.push(toFood(l)); if (out.length >= limit) break; } return out;
+}
+export function brandByCode(code: string): Food | null { const c = code.replace(/\D/g, '').replace(/^0+/, ''); if (c.length < 7) return null; for (let at = text.indexOf(c); at >= 0; at = text.indexOf(c, at + 1)) { const p = text[at - 1], n = text[at + c.length]; if ((p === '|' || p === ' ') && (n === ' ' || n === '\n')) { const a = text.lastIndexOf('\n', at) + 1, l = text.slice(a, text.indexOf('\n', at)); if (at > a + l.lastIndexOf('|')) return { ...toFood(l), barcode: c }; } } return null; }
