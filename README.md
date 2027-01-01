@@ -14,6 +14,9 @@ npx cap sync           # copy into the phone projects (needs Node 24 or newer)
 cd android && ./gradlew assembleDebug
 ```
 
+GitHub Actions builds the Android APK on every push to `main`, except when only Markdown files change.
+To download it, sign in to GitHub, then open the Actions tab, the latest Android build run, and Artifacts.
+
 Android needs JDK 21 and SDK 37. iPhone needs a Mac with Xcode: open `ios/App/App.xcodeproj`, choose your team, run.
 
 `npm run build:preview` makes `dist-web/`, a packed browser version without GPS, health apps or outside databases.
