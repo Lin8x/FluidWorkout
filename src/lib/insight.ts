@@ -5,6 +5,7 @@ import { nightOn, asleep } from './health';
 import { exById, GROUPS, volume } from './exercises';
 import type { Entry, Recipe, Food, Nutri } from './types';
 import { commons } from './foods';
+import { isOn } from './trackers';
 import { add, zero, scale } from './store';
 
 export const doneSets = (items: { exId?: string; sets: { done: boolean; warm?: boolean }[] }[]) => items.map((i) => ({ exId: i.exId, sets: i.sets.filter((s) => s.done && !s.warm).length }));
@@ -22,14 +23,12 @@ export interface Tip { id: string; title: string; body: string; go?: string }
 export function tips(d: string): Tip[] {
   const out: Tip[] = [], s = S.value, e = entries(d), t = total(e), g = targetsOn(d), hour = new Date().getHours(), isToday = d === dayOf();
   const n = nightOn(d), left = budget(d) - t.kcal;
-  if (isToday && e.length && hour >= 15 && g.p - t.p > 25 && left > 200) out.push({ id: 'protein', title: `${Math.round(g.p - t.p)} g of protein to go`, body: 'Greek yogurt, chicken, tuna or tofu would cover a good part of it.', go: 'add' });
-  if (n && asleep(n) < 360) out.push({ id: 'sleep', title: `Short night: ${dur(asleep(n))}`, body: 'If you train today, keep a rep or two in reserve. An early night helps more than another coffee.', go: 'sleep' });
-  const p = s.programs.find((x) => x.id === s.active), last = s.sessions.filter((x) => x.end).sort((a, b) => b.start - a.start)[0];
-  if (p && isToday && !s.sessions.some((x) => x.end && dayOf(x.start) === d)) { const gap = last ? (Date.now() - last.end!) / 864e5 : 99; if (gap > 1.5) out.push({ id: 'train', title: `Next up: ${p.days[p.next % p.days.length].name}`, body: last ? `Your last workout was ${Math.round(gap)} days ago.` : 'Your first workout is ready.', go: 'train' }); }
+  if (isOn('cal') && isOn('macros') && isToday && e.length && hour >= 15 && g.p - t.p > 25 && left > 200) out.push({ id: 'protein', title: `${Math.round(g.p - t.p)} g of protein to go`, body: 'Greek yogurt, chicken, tuna or tofu would cover a good part of it.', go: 'add' });
+  if (isOn('sleep') && n && asleep(n) < 360) out.push({ id: 'sleep', title: `Short night: ${dur(asleep(n))}`, body: 'If you train today, keep a rep or two in reserve. An early night helps more than another coffee.', go: 'sleep' });
   const last7 = Array.from({ length: 7 }, (_, i) => addDays(d, -i - 1)).filter((x) => byDay.value.has(x));
-  if (last7.length >= 4) { const fib = avg(last7.map((x) => total(entries(x)).fib ?? 0)); if (fib < 20) out.push({ id: 'fiber', title: `Fiber averages ${Math.round(fib)} g`, body: 'Most adults do well with 25 to 38 g. Beans, berries and oats are easy wins.', go: 'analysis' }); }
-  const l = learnedBurn(s); if (l && Math.abs(l.kcal - plan.value.tdee) > 150) out.push({ id: 'burn', title: `You seem to burn about ${l.kcal.toLocaleString()} a day`, body: `That is from ${l.days} days of food and weight, compared with the ${plan.value.tdee.toLocaleString()} estimate.`, go: 'goals' });
-  if (isToday && stepsOn(d) > 0 && stepsOn(d) < s.goals.steps * 0.5 && hour >= 17) out.push({ id: 'steps', title: 'A short walk would do nicely', body: `You are at ${stepsOn(d).toLocaleString()} of ${s.goals.steps.toLocaleString()} steps.`, go: 'walk' });
+  if (isOn('macros') && last7.length >= 4) { const fib = avg(last7.map((x) => total(entries(x)).fib ?? 0)); if (fib < 20) out.push({ id: 'fiber', title: `Fiber averages ${Math.round(fib)} g`, body: 'Most adults do well with 25 to 38 g. Beans, berries and oats are easy wins.', go: 'analysis' }); }
+  const l = learnedBurn(s); if (isOn('cal') && l && Math.abs(l.kcal - plan.value.tdee) > 150) out.push({ id: 'burn', title: `You seem to burn about ${l.kcal.toLocaleString()} a day`, body: `That is from ${l.days} days of food and weight, compared with the ${plan.value.tdee.toLocaleString()} estimate.`, go: 'goals' });
+  if (isOn('steps') && isToday && stepsOn(d) > 0 && stepsOn(d) < s.goals.steps * 0.5 && hour >= 17) out.push({ id: 'steps', title: 'A short walk would do nicely', body: `You are at ${stepsOn(d).toLocaleString()} of ${s.goals.steps.toLocaleString()} steps.`, go: 'walk' });
   return out.slice(0, 3);
 }
 export interface Ranked { name: string; n: number; kcal: number; score: number; why: string }
@@ -57,9 +56,11 @@ export function digest(d: string) {
 export function buddyLine(d: string): { text: string; mood: 'happy' | 'sleepy' | 'proud' | 'hungry' | 'strong' | 'calm' } {
   const s = S.value, e = entries(d), t = total(e), b = budget(d), h = new Date().getHours(), nm = s.profile.name ? `, ${s.profile.name}` : '', isToday = d === dayOf();
   if (s.live) return { text: 'You have a workout in progress. I kept your place.', mood: 'strong' };
+  if (!isToday && !isOn('cal')) return { text: 'Looking back? You can still add to this day.', mood: 'calm' };
   if (!isToday) return { text: e.length ? `${Math.round(t.kcal).toLocaleString()} calories logged that day.` : 'Nothing logged that day. You can still add it.', mood: 'calm' };
   if (s.sessions.some((x) => x.end && dayOf(x.start) === d)) return { text: 'Workout done. I felt that one too.', mood: 'strong' };
   if (h >= 23 || h < 5) return { text: 'It is late. Sleep is training too.', mood: 'sleepy' };
+  if (!isOn('cal')) return { text: h < 11 ? `Morning${nm}. Good to see you.` : `Hi${nm}. I am here if you need me.`, mood: 'happy' };
   if (!e.length) return { text: h < 11 ? `Morning${nm}. What is for breakfast?` : `Hi${nm}. Tell me what you have eaten so far.`, mood: 'hungry' };
   if (t.kcal > b * 1.05) return { text: 'A bit over today. One day does not change much.', mood: 'calm' };
   if (t.p >= targetsOn(d).p) return { text: 'Protein goal reached. Nicely done.', mood: 'proud' };

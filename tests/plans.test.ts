@@ -56,7 +56,7 @@ describe('older plans', () => {
 });
 
 describe('a row in the plan', () => {
-  it('names the unit once, by the first weight', () => { setMax(item(), lb(200)); expect(rowText(applyStyle(item(), 'warmmax')).map((x) => x.text)).toEqual(['75 lb × 10, 115 × 5', '3 × 8-12 at 150 lb']); expect(rowText(applyStyle(item(), 'pyramid'))[0].text).toBe('120 lb × 12, 135 × 10, 150 × 8, 160 × 6'); expect(rowText(item())[0].text).toBe('3 × 8-12'); });
+  it('names the unit once, by the first weight', () => { setMax(item(), lb(200)); expect(rowText(applyStyle(item(), 'warmmax')).map((x) => x.text)).toEqual(['75 lb × 10, 112.5 × 5', '3 × 8-12 at 150 lb']); expect(rowText(applyStyle(item(), 'pyramid'))[0].text).toBe('120 lb × 12, 135 × 10, 150 × 8, 160 × 6'); expect(rowText(item())[0].text).toBe('3 × 8-12'); });
 });
 
 describe('progress', () => {

@@ -12,6 +12,7 @@ import { U, activePlan, afterSet, bestOf, cardio, ended, finishWith, lastSets, l
 import { liftKcal } from '../lib/nutrition';
 import { buzz } from '../lib/platform';
 import { writeExercise } from '../lib/health';
+import { upNext } from '../lib/schedule';
 import { Plates } from './plan';
 import { Route } from './walk';
 import { endTimer, now, startRest, startWork, timer, whenWorkEnds } from './clock';
@@ -117,7 +118,7 @@ registry.summary = ({ id, before }: { id: string; before: Session[] }) => {
 };
 /** Say a workout happened: the planned one, another day of the plan, or anything else. */
 registry.didIt = ({ di: d0, day }: { di?: number; day?: string }) => {
-  const p = activePlan(), [di, sd] = useState<number>(d0 ?? (p ? p.next % p.days.length : -1)), [name, sn] = useState(''), [start, ss] = useState(() => (day && day !== dayOf() ? at(day, '18:00') : Date.now())), [min, sm] = useState<number | undefined>(undefined), [full, sf] = useState(false);
+  const p = activePlan(), [di, sd] = useState<number>(d0 ?? (p ? upNext() % p.days.length : -1)), [name, sn] = useState(''), [start, ss] = useState(() => (day && day !== dayOf() ? at(day, '18:00') : Date.now())), [min, sm] = useState<number | undefined>(undefined), [full, sf] = useState(false);
   const save = () => { const x = logged({ plan: p, di: di >= 0 ? di : undefined, name: name.trim() || 'Workout', start: min && start + min * 6e4 > Date.now() ? Date.now() - min * 6e4 : start, minutes: min, asPlanned: full }); if (min) x.kcal = liftKcal(Math.min(240, min), kgNow.value); const before = S.value; finishWith(x); if (min) writeExercise(x, x.name); closeAll(); react('flex'); toast(`${x.name} is logged`, () => set(() => ({ sessions: before.sessions, programs: before.programs }))); };
   return <Sheet title="Log a workout" foot={<button class="btn" onClick={save}>Save workout</button>}>{p && <><h3>Which one?</h3><Chips wrap v={di} set={sd} o={[...p.days.map((x, i): [number, string] => [i, x.name]), [-1, 'Something else']]} /></>}{di < 0 && <div class="in"><input aria-label="Name" placeholder="Swimming, climbing, yoga" value={name} onInput={(e) => sn(e.currentTarget.value)} /></div>}
     <When start={start} set={(t) => ss(Math.min(t, Date.now()))} /><F label="How long? Optional"><Stepper label="Minutes" unit="min" step={5} max={600} ph="Skip" v={min} set={(v) => sm(v || undefined)} /></F>{di >= 0 && <Toggle label="Fill in the sets as planned" on={full} set={sf} />}{di >= 0 && !full && <p class="xs sub">Without the sets, it counts as done but not towards volume or records. You can add sets later from History.</p>}</Sheet>;

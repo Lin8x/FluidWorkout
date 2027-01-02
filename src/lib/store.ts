@@ -11,6 +11,7 @@ export const blank = (): State => ({
   goals: { mode: 'auto', unit: 'g', custom: { kcal: 2200, p: 160, c: 220, f: 70 }, byDay: {}, byMeal: null, addExercise: false, netCarbs: false, dash: 'macros', waterMl: 2500, steps: 8000 },
   log: [], foods: [], favs: [], meals: [], recipes: [], weights: [], photos: [], photoPlan: { every: 1, unit: 'week', remind: false }, programs: [], sessions: [], exNotes: {}, customEx: [], walks: [],
   steps: {}, burn: {}, nights: [], fasts: [], water: {}, labs: [], health: { on: false, write: true }, ai: { key: '', model: 'claude-opus-5-6' }, theme: 'auto',
+  trackers: [], marks: [], track: { on: {}, order: [] }, moved: [],
   maxes: {}, styles: [], lift: { steps: { us: {}, metric: {} }, bar: { us: 45, metric: 20 } },
 });
 export const S = signal<State>(blank());
@@ -18,7 +19,9 @@ export const ready = signal(false);
 export const set = (fn: (s: State) => Partial<State>) => { S.value = { ...S.value, ...fn(S.value) }; };
 export const today = signal(dayOf());
 export const day = signal(dayOf());
-setInterval(() => { const d = dayOf(); if (d !== today.value) { if (day.value === today.value) day.value = d; today.value = d; } }, 30_000);
+/** Move on to the new date at midnight, and at once when the app comes back after a night in the background. */
+export const newDay = () => { const d = dayOf(); if (d !== today.value) { if (day.value === today.value) day.value = d; today.value = d; } };
+setInterval(newDay, 30_000);
 
 /* ---------- storage: files inside the app on phones, IndexedDB in browsers ---------- */
 let dbp: Promise<IDBDatabase> | undefined;
@@ -56,7 +59,7 @@ const write = (s: State) => (queue = queue.then(async () => {
 }).catch((e) => { saveError.value = String(e?.message ?? e); }));
 export const saveError = signal('');
 /** Saved data from any earlier version, with whatever it did not have yet filled in. Nothing is removed. */
-export const upgrade = (s: Partial<State>): State => { const b = blank(); return { ...b, ...s, goals: { ...b.goals, ...s.goals }, profile: { ...b.profile, ...s.profile }, lift: { ...b.lift, ...s.lift } }; };
+export const upgrade = (s: Partial<State>): State => { const b = blank(); return { ...b, ...s, goals: { ...b.goals, ...s.goals }, profile: { ...b.profile, ...s.profile }, lift: { ...b.lift, ...s.lift }, track: { ...b.track, ...s.track } }; };
 export async function boot() {
   let s: State | undefined;
   try { s = await readState(); } catch { saveError.value = 'This view cannot keep data between visits.'; }
@@ -67,7 +70,7 @@ export async function boot() {
   ready.value = true;
   let t: any; let first = true;
   effect(() => { const v = S.value; if (first) { first = false; return; } clearTimeout(t); t = setTimeout(() => write(v), 250); });
-  addEventListener('visibilitychange', () => { if (document.hidden) { clearTimeout(t); write(S.value); } });
+  addEventListener('visibilitychange', () => { if (document.hidden) { clearTimeout(t); write(S.value); } else newDay(); });
 }
 
 /* ---------- derived ---------- */

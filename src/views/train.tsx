@@ -6,6 +6,7 @@ import { BodyMap } from '../ui/Figure';
 import { Buddy } from '../ui/Buddy';
 import { exercises, loadExercises } from '../lib/exercises';
 import { activePlan, blankPlan, ended, minutesOf, putProgram } from '../lib/training';
+import { upNext } from '../lib/schedule';
 import { freshness, programVolume, weekVolume } from '../lib/insight';
 import { Volume } from './goals';
 import { Ladder } from './plan';
@@ -13,7 +14,7 @@ import { begin } from './live';
 import './build'; import './library'; import './sheet'; import './walk';
 
 export function TrainTab() {
-  const s = S.value, p = activePlan(), [pick, sp] = useState<number | null>(null), di = p ? (pick ?? p.next) % p.days.length : 0, d = p?.days[di], [all, sa] = useState(false);
+  const s = S.value, p = activePlan(), [pick, sp] = useState<number | null>(null), di = p ? (pick ?? upNext()) % p.days.length : 0, d = p?.days[di], [all, sa] = useState(false);
   useEffect(() => { loadExercises(); }, []); exercises.value;
   const fr = freshness(), heat = Object.fromEntries(Object.entries(fr).filter(([, h]) => h < 72).map(([m, h]) => [m, 1 - h / 72])), h = ended(), items = d?.items.filter((i) => i.section !== 'warm') ?? [], last = h[0];
   const own = () => { const b = blankPlan(); putProgram(b); set(() => ({ active: b.id })); open('program', { id: b.id }); };

@@ -43,7 +43,8 @@ export const rowText = (i: PItem): Line_[] => (cardio(i) ? [{ kind: 'work', text
 export const missingMax = (i: PItem) => needsMax(i.plan) && !workingMax(i) && !(i.kg > 0);
 
 /* ---------- plans ---------- */
-export const putProgram = (p: Program) => set((s) => ({ programs: s.programs.some((x) => x.id === p.id) ? s.programs.map((x) => (x.id === p.id ? p : x)) : [...s.programs, p] }));
+/** A plan with weekdays remembers when they were first set, so no day before that counts as missed. */
+export const putProgram = (q: Program) => set((s) => { const wd = q.days.some((d) => d.wd?.length), p = wd && !q.since ? { ...q, since: dayOf() } : !wd && q.since ? { ...q, since: undefined } : q; return { programs: s.programs.some((x) => x.id === p.id) ? s.programs.map((x) => (x.id === p.id ? p : x)) : [...s.programs, p] }; });
 export const activePlan = () => S.value.programs.find((x) => x.id === S.value.active) ?? S.value.programs[0];
 export const blankPlan = (): Program => ({ id: uid(), name: 'My plan', next: 0, days: [{ id: uid(), name: 'Day 1', items: [] }] });
 /** One move that works a single muscle gets a shorter warm-up. */

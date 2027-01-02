@@ -10,7 +10,8 @@ import { aiReady, scanMeal, scanLabel, lookupFood, shrink, type Scan } from '../
 import { native, preview, buzz, cap, os } from '../lib/platform';
 import { recipeNutri } from '../lib/insight';
 import { RECIPES } from '../data/recipes';
-import { DayStrip, DashCards } from './today';
+import { DashCards } from './today';
+import { DayStrip } from '../ui/Calendar';
 
 export const MN: Record<Meal, string> = { breakfast: 'Breakfast', lunch: 'Lunch', dinner: 'Dinner', snack: 'Snacks' };
 export const mealNow = (): Meal => { const h = new Date().getHours(); return h < 11 ? 'breakfast' : h < 15 ? 'lunch' : h >= 17 && h < 22 ? 'dinner' : 'snack'; };

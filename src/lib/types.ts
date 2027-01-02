@@ -23,10 +23,17 @@ export interface MyStyle { id: string; name: string; plan: SetSpec[] }
 export interface MaxEntry { kg: number; day: string; how: 'typed' | 'logged' }
 /** Sizes of the smallest useful weight change, in the person's own units, per kind of equipment. */
 export interface LiftSetup { steps: { us: Record<string, number>; metric: Record<string, number> }; bar: { us: number; metric: number }; style?: string; rest?: number }
+/** Anything the person measures about themselves. Built-in ones live in lib/trackers.ts, their own in State.trackers. */
+export type TrackKind = 'num' | 'yes' | 'scale' | 'time' | 'pair' | 'list';
+export interface Tracker { id: string; name: string; kind: TrackKind; group: 'mind' | 'body' | 'vitals' | 'intake' | 'habits' | 'cycle' | 'own'; unit?: string; goal?: number; per?: 'day' | 'week'; most?: boolean; add?: boolean; step?: number; words?: string[]; items?: string[]; icon?: string; lo?: number; hi?: number }
+/** One reading. `v2` is the lower blood pressure number. For checklists `item` names what was ticked. */
+export interface Mark { id: string; k: string; day: string; t: number; v: number; v2?: number; item?: string; note?: string; src?: string }
+/** A planned day that was skipped, or moved when `to` is set. `id` is the plan day, or 'flex' for plans in any order. */
+export interface Moved { day: string; id: string; to?: string }
 export interface PItem { exId?: string; name: string; sets: number; reps: string; rest: number; kg: number; section?: 'warm' | 'main' | 'extra' | 'cardio'; target?: string; pct?: number; maxKg?: number; note?: string; media?: string; assist?: boolean; plan?: SetSpec[]; style?: string; wave?: number; ss?: string; kgAt?: number }
 /** `wd` holds the weekdays (0 is Sunday) this day is planned for. Without any, the plan is in flexible order. */
 export interface PDay { id: string; name: string; items: PItem[]; wd?: number[]; gaps?: string[] }
-export interface Program { id: string; name: string; style?: string; days: PDay[]; next: number; about?: string }
+export interface Program { id: string; name: string; style?: string; days: PDay[]; next: number; about?: string; since?: string }
 export interface SetLog { kg: number; reps: number; done: boolean; warm?: boolean; kind?: SetKind; goal?: string; rest?: number; every?: number; feel?: 1 | 2 | 3 }
 export interface SItem { exId?: string; name: string; target?: string; rest: number; reps: string; sets: SetLog[]; media?: string; section?: string; assist?: boolean; ss?: string; style?: string; skip?: boolean }
 export interface Session { id: string; start: number; end?: number; name: string; programId?: string; dayIdx?: number; items: SItem[]; kcal?: number; note?: string; untimed?: boolean; claimed?: boolean }
@@ -42,5 +49,5 @@ export interface State {
   recipes: Recipe[]; weights: { day: string; kg: number; src?: string }[]; photos: Photo[]; photoPlan: { every: number; unit: 'day' | 'week' | 'month'; remind: boolean };
   programs: Program[]; active?: string; sessions: Session[]; live?: Session; exNotes: Record<string, ExNote>; customEx: CustomEx[]; walks: Walk[];
   steps: Record<string, { n: number; src: string }>; burn: Record<string, number>; nights: Night[]; fasts: { start: number; end?: number; h: number }[]; water: Record<string, number>; labs: Lab[];
-  health: { on: boolean; last?: number; write: boolean }; ai: { key: string; model: string }; maxes: Record<string, MaxEntry[]>; styles: MyStyle[]; lift: LiftSetup; ask?: unknown; fdcKey?: string; theme: 'auto' | 'light' | 'dark';
+  health: { on: boolean; last?: number; write: boolean }; ai: { key: string; model: string }; trackers: Tracker[]; marks: Mark[]; track: { on: Record<string, boolean>; order: string[] }; moved: Moved[]; maxes: Record<string, MaxEntry[]>; styles: MyStyle[]; lift: LiftSetup; ask?: unknown; fdcKey?: string; theme: 'auto' | 'light' | 'dark';
 }
