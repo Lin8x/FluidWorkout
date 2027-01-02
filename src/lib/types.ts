@@ -16,13 +16,21 @@ export interface Profile {
   goal: GoalKind; rate: number; targetKg?: number; pregnant?: boolean;
 }
 export interface Buddy { species: string; color: string; wear: string; name: string }
-export interface PItem { exId?: string; name: string; sets: number; reps: string; rest: number; kg: number; section?: 'warm' | 'main' | 'extra' | 'cardio'; target?: string; pct?: number; maxKg?: number; note?: string; media?: string; assist?: boolean }
-export interface PDay { id: string; name: string; items: PItem[] }
+/** One planned set. `pct` is a share (0.75) of the exercise's max, or of the working weight when `of` is 'work'. A fixed `kg` wins over both. */
+export type SetKind = 'warm' | 'work' | 'top' | 'back' | 'drop' | 'amrap' | 'timed';
+export interface SetSpec { kind: SetKind; reps: string; kg?: number; pct?: number; of?: 'max' | 'work'; rest?: number; every?: number }
+export interface MyStyle { id: string; name: string; plan: SetSpec[] }
+export interface MaxEntry { kg: number; day: string; how: 'typed' | 'logged' }
+/** Sizes of the smallest useful weight change, in the person's own units, per kind of equipment. */
+export interface LiftSetup { steps: { us: Record<string, number>; metric: Record<string, number> }; bar: { us: number; metric: number }; style?: string; rest?: number }
+export interface PItem { exId?: string; name: string; sets: number; reps: string; rest: number; kg: number; section?: 'warm' | 'main' | 'extra' | 'cardio'; target?: string; pct?: number; maxKg?: number; note?: string; media?: string; assist?: boolean; plan?: SetSpec[]; style?: string; wave?: number; ss?: string; kgAt?: number }
+/** `wd` holds the weekdays (0 is Sunday) this day is planned for. Without any, the plan is in flexible order. */
+export interface PDay { id: string; name: string; items: PItem[]; wd?: number[]; gaps?: string[] }
 export interface Program { id: string; name: string; style?: string; days: PDay[]; next: number; about?: string }
-export interface SetLog { kg: number; reps: number; done: boolean; warm?: boolean }
-export interface SItem { exId?: string; name: string; target?: string; rest: number; reps: string; sets: SetLog[]; media?: string; section?: string; assist?: boolean }
-export interface Session { id: string; start: number; end?: number; name: string; programId?: string; dayIdx?: number; items: SItem[]; kcal?: number; note?: string }
-export interface ExNote { links: { title: string; url: string }[]; media: { key: string; type: string }[]; note?: string; fav?: boolean }
+export interface SetLog { kg: number; reps: number; done: boolean; warm?: boolean; kind?: SetKind; goal?: string; rest?: number; every?: number; feel?: 1 | 2 | 3 }
+export interface SItem { exId?: string; name: string; target?: string; rest: number; reps: string; sets: SetLog[]; media?: string; section?: string; assist?: boolean; ss?: string; style?: string; skip?: boolean }
+export interface Session { id: string; start: number; end?: number; name: string; programId?: string; dayIdx?: number; items: SItem[]; kcal?: number; note?: string; untimed?: boolean; claimed?: boolean }
+export interface ExNote { links: { title: string; url: string }[]; media: { key: string; type: string }[]; note?: string; fav?: boolean; never?: boolean }
 export interface CustomEx { id: string; name: string; equipment: string; primary: string[]; steps: string[] }
 export interface Walk { id: string; start: number; end: number; m: number; steps: number; kcal: number; path: [number, number][]; kind: 'walk' | 'run' | 'ride' }
 export interface Night { id: string; start: number; end: number; deep?: number; rem?: number; light?: number; awake?: number; src: string; feel?: number }
@@ -34,5 +42,5 @@ export interface State {
   recipes: Recipe[]; weights: { day: string; kg: number; src?: string }[]; photos: Photo[]; photoPlan: { every: number; unit: 'day' | 'week' | 'month'; remind: boolean };
   programs: Program[]; active?: string; sessions: Session[]; live?: Session; exNotes: Record<string, ExNote>; customEx: CustomEx[]; walks: Walk[];
   steps: Record<string, { n: number; src: string }>; burn: Record<string, number>; nights: Night[]; fasts: { start: number; end?: number; h: number }[]; water: Record<string, number>; labs: Lab[];
-  health: { on: boolean; last?: number; write: boolean }; ai: { key: string; model: string }; fdcKey?: string; theme: 'auto' | 'light' | 'dark';
+  health: { on: boolean; last?: number; write: boolean }; ai: { key: string; model: string }; maxes: Record<string, MaxEntry[]>; styles: MyStyle[]; lift: LiftSetup; ask?: unknown; fdcKey?: string; theme: 'auto' | 'light' | 'dark';
 }

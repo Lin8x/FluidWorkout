@@ -1,0 +1,25 @@
+import { signal } from '@preact/signals';
+import { useState, useRef } from 'preact/hooks';
+import { S, set, kgNow } from '../lib/store';
+import type { Walk } from '../lib/types';
+import { num, dur, dist } from '../lib/util';
+import { Icon, Sheet, Seg, Num, F, open, close, toast, registry } from '../ui/kit';
+import { Track, watch } from '../lib/gps';
+import { moveKcal } from '../lib/nutrition';
+import { preview, buzz } from '../lib/platform';
+import { writeExercise } from '../lib/health';
+import { U } from '../lib/training';
+import { now, trk, walkErr } from './clock';
+
+/* ---------- walks ---------- */
+export function Route({ path, size }: { path: [number, number][]; size: number }) { if (path.length < 2) return <span class="dot"><Icon n="walk" /></span>; const la = path.map((p) => p[0]), lo = path.map((p) => p[1]), k = Math.cos((la[0] * Math.PI) / 180), x0 = Math.min(...lo), y1 = Math.max(...la), w = Math.max((Math.max(...lo) - x0) * k, y1 - Math.min(...la), 1e-5), P = path.map((p) => `${(8 + ((p[1] - x0) * k / w) * 84).toFixed(1)} ${(8 + ((y1 - p[0]) / w) * 84).toFixed(1)}`); return <svg width={size} height={size} viewBox="0 0 100 100" role="img" aria-label="Shape of your route" style="flex:none"><path d={'M' + P.join('L')} fill="none" stroke="var(--acc-i)" stroke-width={size > 100 ? 3 : 7} stroke-linejoin="round" stroke-linecap="round" /><circle cx={P[P.length - 1].split(' ')[0]} cy={P[P.length - 1].split(' ')[1]} r={size > 100 ? 4 : 8} fill="var(--ink)" /></svg>; }
+registry.walk = () => {
+  const [kind, sk] = useState<Walk['kind']>('walk'), a = trk.value, u = U(), [man, sm] = useState(false), [mi, smi] = useState(30), [di, sdi] = useState(u === 'us' ? 1.5 : 2.5), busy = useRef(false), [done, sd] = useState<Walk | null>(null);
+  const save = (w: Walk) => { set((s) => ({ walks: [...s.walks, w] })); writeExercise(w, w.kind === 'run' ? 'Run' : w.kind === 'ride' ? 'Ride' : 'Walk'); sd(w); buzz('ok'); };
+  const go = async () => { if (busy.current) return; busy.current = true; walkErr.value = ''; const t = new Track(kind); let fail = false; const stop = await watch((f) => { t.push(f); if (trk.value) trk.value = { ...trk.value, n: trk.value.n + 1, acc: f.acc }; }, (m) => { fail = true; walkErr.value = m; if (trk.value?.t === t && !t.m) { trk.value.stop(); trk.value = null; } }); if (fail) stop(); else trk.value = { t, stop, n: 0 }; busy.current = false; };
+  const end = () => { if (!a) return; a.stop(); trk.value = null; if (a.t.m < 20) { toast('Too short to save'); return; } save(a.t.finish(kgNow.value, S.value.profile.heightCm)); };
+  const sec = a ? Math.floor((now.value - a.t.start) / 1000) : 0;
+  if (done) return <Sheet title="Saved" foot={<button class="btn" onClick={() => close()}>Done</button>}><div style="display:grid;place-items:center"><Route path={done.path} size={200} /></div><div class="tri ctr"><div><p class="b num" style="font-size:21px">{dist(done.m, u)}</p><p class="xs sub">Distance</p></div><div><p class="b num" style="font-size:21px">{dur((done.end - done.start) / 6e4)}</p><p class="xs sub">Time</p></div><div><p class="b num" style="font-size:21px">{num(done.kcal)}</p><p class="xs sub">Calories, about</p></div></div>{done.steps > 0 && <p class="ctr sub num">About {num(done.steps)} steps, estimated from distance and your height.</p>}</Sheet>;
+  return <Sheet title={a ? 'Measuring' : 'Walk, run or ride'}>{a ? <><div style="display:grid;place-items:center;min-height:170px"><Route path={a.t.path} size={170} /></div><p class="ctr num" style="font-size:52px;font-weight:770;letter-spacing:-.04em;line-height:1">{dist(a.t.m, u)}</p><p class="ctr sub num">{Math.floor(sec / 60)}:{String(sec % 60).padStart(2, '0')}{a.t.m > 50 ? `, about ${num(moveKcal(a.t.m, sec / 60, kgNow.value, a.t.kind))} cal` : ''}</p><p class="ctr xs sub">{!a.n ? 'Waiting for a location fix' : (a.acc ?? 0) > 30 ? 'Weak signal. Distance starts once it clears.' : 'Signal is good'}</p><button class="btn" onClick={end}>Finish</button><p class="xs sub ctr">You can close this. Measuring carries on.</p></>
+    : <><Seg label="Activity" v={kind} set={sk} o={[['walk', 'Walk'], ['run', 'Run'], ['ride', 'Ride']]} />{preview ? <p class="note">GPS works in the phone app. This browser preview is not allowed to use location.</p> : <button class="btn" onClick={go}><Icon n="pin" size={20} />Start measuring</button>}{walkErr.value && <p class="note w" role="alert">{walkErr.value}</p>}{man ? <><div class="two"><F label="Distance"><Num v={di} set={sdi} unit={u === 'us' ? 'mi' : 'km'} label="Distance" /></F><F label="Time"><Num v={mi} set={smi} unit="min" label="Minutes" /></F></div><button class="btn" disabled={!(di > 0 && mi > 0)} onClick={() => { const t = new Track(kind); t.m = di * (u === 'us' ? 1609.344 : 1000); t.start = Date.now() - mi * 6e4; save(t.finish(kgNow.value, S.value.profile.heightCm)); }}>Save</button></> : <button class="btn q" onClick={() => sm(true)}>Enter one by hand</button>}<button class="link" style="justify-content:center" onClick={() => open('history')}>Past walks</button>{!preview && <p class="xs sub">Your route stays on this phone.</p>}</>}</Sheet>;
+};
