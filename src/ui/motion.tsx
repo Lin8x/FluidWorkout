@@ -2,23 +2,31 @@ import { render } from 'preact';
 import { signal } from '@preact/signals';
 import { useEffect, useLayoutEffect, useRef, useState } from 'preact/hooks';
 import { num } from '../lib/util';
+import { REACTIONS, type Act, type Face, type Reaction } from './reactions';
 export const still = () => typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches;
 /** Something happened that the buddy should react to. */
-export type Act = 'hop' | 'munch' | 'flex' | 'pet' | 'sip';
+export type { Act };
 export const act = signal<{ k: Act; n: number } | null>(null);
-export const react = (k: Act) => { act.value = { k, n: (act.value?.n ?? 0) + 1 }; };
-const MOVES: Record<Act, [Keyframe[], number, number?]> = {
-  hop: [[{ transform: 'none' }, { transform: 'scale(1.1,.86)', offset: 0.16 }, { transform: 'translateY(-20px) scale(.94,1.08)', offset: 0.42 }, { transform: 'scale(1.08,.9)', offset: 0.7 }, { transform: 'translateY(-5px)', offset: 0.84 }, { transform: 'none' }], 760],
-  munch: [[{ transform: 'none' }, { transform: 'scale(1.07,.92)' }, { transform: 'scale(.97,1.04)' }, { transform: 'none' }], 260, 4],
-  sip: [[{ transform: 'none' }, { transform: 'rotate(-9deg) translateY(-3px)', offset: 0.35 }, { transform: 'rotate(-9deg) translateY(-3px)', offset: 0.65 }, { transform: 'none' }], 800],
-  flex: [[{ transform: 'none' }, { transform: 'rotate(-10deg) scale(1.06)', offset: 0.25 }, { transform: 'rotate(10deg) scale(1.06)', offset: 0.55 }, { transform: 'rotate(-5deg) scale(1.03)', offset: 0.8 }, { transform: 'none' }], 900],
-  pet: [[{ transform: 'none' }, { transform: 'rotate(-7deg) scale(1.06,.94)' }, { transform: 'rotate(7deg) scale(1.06,.94)' }, { transform: 'rotate(-4deg)' }, { transform: 'none' }], 620],
-};
-/** Plays reactions on the element. Only what happens while it is on screen counts. */
-export function useReact(on: boolean) {
-  const r = useRef<SVGGElement>(null), seen = useRef(act.peek()?.n ?? 0), a = act.value;
-  useEffect(() => { if (!on || !a || a.n === seen.current) return; seen.current = a.n; if (still()) return; const [f, duration, iterations = 1] = MOVES[a.k]; r.current?.animate?.(f, { duration, iterations, easing: 'ease-in-out' }); }, [a?.n]);
-  return r;
+let count = 0;
+export const react = (k: Act) => { act.value = { k, n: ++count }; };
+/** Ends a looping reaction, such as the one for press and hold. */
+export const calm = () => { act.value = null; };
+/** Plays reactions on the parts inside the element. Only what happens while it is on screen counts. */
+export function useReact(on: boolean): { ref: { current: SVGGElement | null }; face: Face | null; busy: boolean } {
+  const ref = useRef<SVGGElement>(null), seen = useRef(count), run = useRef<{ stop: () => void } | null>(null), [now, sn] = useState<Reaction | null>(null), a = act.value;
+  useEffect(() => {
+    if (!on) return;
+    if (!a) { run.current?.stop(); return; }
+    if (a.n <= seen.current) return;
+    seen.current = a.n; run.current?.stop();
+    const r: Reaction = REACTIONS[a.k], quiet = still();
+    const anims = quiet || !ref.current ? [] : Object.entries(r.parts).flatMap(([part, frames]) => [...(part === 'act' ? [ref.current!] : ref.current!.querySelectorAll(`.bd-${part}`))].map((el) => el.animate?.(frames as Keyframe[], { duration: r.ms, iterations: r.loop ? Infinity : 1, easing: 'ease-in-out' })));
+    const t = r.loop ? 0 : setTimeout(() => run.current?.stop(), r.ms);
+    run.current = { stop: () => { clearTimeout(t); anims.forEach((x) => x?.cancel()); run.current = null; sn(null); } };
+    sn(r);
+  }, [a?.n]);
+  useEffect(() => () => run.current?.stop(), []);
+  return { ref, face: now?.face ?? null, busy: !!now };
 }
 /** Small hearts that float up when the buddy is petted. */
 export function Hearts({ n }: { n: number }) { return n ? <span class="hearts" key={n} aria-hidden="true">{[-26, 0, 24].map((x, i) => <svg key={i} width="18" height="18" viewBox="0 0 24 24" style={{ marginLeft: x - 9 + 'px', animationDelay: i * 90 + 'ms' }}><path fill="#ff5c7a" d="M12 20.500S3.500 15.500 3.500 9.300A4.800 4.800 0 0 1 12 6.500a4.800 4.800 0 0 1 8.500 2.800C20.500 15.500 12 20.500 12 20.500z" /></svg>)}</span> : null; }
